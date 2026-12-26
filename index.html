@@ -1,133 +1,162 @@
 <!doctype html>
-<html lang="hi-Latn">
+<html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JurabWala">
 <meta name="theme-color" content="#0f6b57">
-<title>Hisaab Kitaab</title>
+<title>JurabWala</title>
 <style>
-:root{--bg:#f4f7f6;--card:#fff;--ink:#14231f;--line:#c9d6d2;--main:#0f6b57;--due:#b3261e;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#101917;--card:#18231f;--ink:#e7efec;--line:#34463f;--main:#3fae91;--due:#ff8a80;color-scheme:dark}}
+:root{--bg:#f4f7f6;--card:#fff;--ink:#14231f;--line:#c9d6d2;--main:#0f6b57;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101917;--card:#18231f;--ink:#e7efec;--line:#34463f;--main:#3fae91;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:640px;padding:14px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
-h2{font-size:18px}
-h1{margin:4px 0 12px;color:var(--main)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{font-size:14px;display:block}
+body{margin:0 auto;max-width:640px;padding:calc(14px + env(safe-area-inset-top)) 14px 24px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+header{display:flex;gap:12px;align-items:center}
+h1{margin:0;color:var(--main)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:block;font-size:14px}
 input,select,button{width:100%;padding:10px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 button{background:var(--main);color:var(--bg);border:0;font-weight:600}
 .full{grid-column:1/-1}
-.total,article{background:var(--card);border-left:4px solid var(--main);padding:10px;margin:10px 0}
-.due{color:var(--due);font-weight:700}
-article button,.alt{width:auto;background:none;color:var(--main);border:1px solid var(--line);margin:6px 6px 0 0;padding:6px 12px}
+.box,article{background:var(--card);border-left:4px solid var(--main);padding:10px;margin:10px 0}
+.alt,article button{width:auto;margin:6px 6px 0 0;background:none;color:var(--main);border:1px solid var(--line)}
+#open{width:auto;font-size:22px}
+dialog{margin:0;height:100%;max-height:100%;width:min(85vw,340px);overflow:auto;border:0;background:var(--bg);color:var(--ink);padding:calc(14px + env(safe-area-inset-top)) 14px 14px}
+dialog::backdrop{background:#0008}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{font-weight:600}
+details input,details button,details select{margin-top:8px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<h1>Hisaab Kitaab</h1>
+<div id="lock" hidden><h1>JurabWala</h1><input id="unlock" type="password" inputmode="numeric" placeholder="PIN"></div>
+<main id="app">
+<header><button type="button" id="open" aria-label="Menu">☰</button><div><h1>JurabWala</h1><div id="hello"></div></div></header>
+<dialog id="menu">
+<button type="button" class="alt" id="close" data-t="Band karo"></button>
+<details><summary data-t="Profile"></summary>
+<label><span data-t="Aapka naam"></span><input id="pname"></label>
+<label><span data-t="Business ka naam"></span><input id="pbiz"></label>
+<label><span data-t="Phone"></span><input id="pphone" type="tel"></label>
+<button type="button" id="psave" data-t="Save karo"></button></details>
+<details><summary data-t="Customer / Vendor"></summary><input id="newn" aria-label="Naam"><button type="button" id="addn" data-t="Jodo"></button><div id="people"></div></details>
+<details><summary data-t="Colour"></summary><input id="newc" aria-label="Colour"><button type="button" id="addc" data-t="Jodo"></button><div id="mine"></div></details>
+<details><summary data-t="Backup"></summary>
+<button type="button" class="alt" id="backup" data-t="Backup download"></button>
+<button type="button" class="alt" id="csv">Excel (CSV)</button>
+<label><span data-t="Backup wapas laao"></span><input id="restore" type="file" accept=".json"></label></details>
+<details><summary>भाषा / Language</summary><select id="lang" aria-label="Language"><option value="0">Hinglish</option><option value="1">हिंदी</option><option value="2">English</option></select></details>
+<details><summary data-t="App lock"></summary><input id="pin" type="password" inputmode="numeric" placeholder="4+ digit PIN" aria-label="PIN"><button type="button" id="setpin" data-t="PIN lagao"></button><button type="button" class="alt" id="nopin" data-t="PIN hatao"></button></details>
+</dialog>
 <form id="f" class="grid">
-<label class="full">Customer ka naam<input id="name" required list="names"></label>
-<datalist id="names"></datalist>
-<label>Tareekh<input id="date" type="date" required></label>
-<label>Colour<select id="colour"></select></label>
-<input id="newc" placeholder="Naya colour" aria-label="Naya colour">
-<button type="button" id="addc">Colour jodo</button>
-<label>Size<select id="size"></select></label>
-<label>Weight (kg)<input id="weight" type="number" step="any" min="0"></label>
-<label>Darjan<input id="qty" type="number" step="any" min="0"></label>
-<button class="full" id="save">Entry save karo</button>
+<label class="full"><span data-t="Entry"></span><select id="type"><option value="gaya" data-t="Maal gaya"></option><option value="wapas" data-t="Maal wapas"></option><option value="paisa" data-t="Paisa mila"></option><option value="dhaga" data-t="Dhaga aaya"></option></select></label>
+<label class="full"><span data-t="Naam"></span><input id="name" required list="names"></label><datalist id="names"></datalist>
+<label><span data-t="Tareekh"></span><input id="date" type="date" required></label>
+<label class="d"><span data-t="Kaunsa dhaga"></span><input id="yarn"></label>
+<label class="d"><span data-t="Box (ginti)"></span><input id="box" type="number" min="0"></label>
+<label class="w"><span data-t="Colour"></span><select id="colour"></select></label>
+<label class="m">Size<select id="size"></select></label>
+<label class="m"><span data-t="Darjan"></span><input id="qty" type="number" step="any" min="0"></label>
+<label class="w"><span data-t="Weight (kg)"></span><input id="weight" type="number" step="any" min="0"></label>
+<label class="p"><span data-t="Paisa (₹)"></span><input id="paid" type="number" step="any" min="0"></label>
+<button class="full" data-t="Save karo"></button>
 </form>
-<h2>Mahine ka hisaab</h2>
+<h2 data-t="Mahine ka hisaab"></h2>
 <div class="grid">
-<label>Mahina<input id="month" type="month"></label>
-<label>Customer<select id="who"></select></label>
+<label><span data-t="Mahina"></span><input id="month" type="month"></label>
+<label><span data-t="Naam"></span><select id="who"></select></label>
+<label class="full"><span data-t="Rate per darjan (₹)"></span><input id="rate" type="number" step="any" min="0"></label>
 </div>
-<div class="total" id="sum"></div>
-<input id="q" placeholder="Customer ya colour khojo" aria-label="Khojo">
+<div class="box" id="sum"></div>
+<button type="button" id="wa" data-t="WhatsApp par report bhejo"></button>
 <div id="list"></div>
-<button class="alt" id="backup">Backup download</button>
-<button class="alt" id="csv">Excel (CSV) download</button>
-<label>Backup wapas laao<input id="restore" type="file" accept=".json"></label>
+</main>
 <script>
-const $=id=>document.getElementById(id),KEY='hisaab-v1';
-const F=['name','date','colour','size','weight','qty'];
-let data=[],editId=null,locked=false;
-try{data=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){locked=true;alert('Purana data padha nahi ja saka. Naya save band hai.')}
+const $=id=>document.getElementById(id);
+const L={'Band karo':['बंद करें','Close'],'Profile':['प्रोफ़ाइल','Profile'],'Aapka naam':['आपका नाम','Your name'],'Business ka naam':['बिज़नेस का नाम','Business name'],'Phone':['फ़ोन','Phone'],'Save karo':['सेव करें','Save'],'Customer / Vendor':['कस्टमर / वेंडर','Customer / Vendor'],'Jodo':['जोड़ें','Add'],'Colour':['कलर','Colour'],'Backup':['बैकअप','Backup'],'Backup download':['बैकअप डाउनलोड','Download backup'],'Backup wapas laao':['बैकअप वापस लाएँ','Restore backup'],'App lock':['ऐप लॉक','App lock'],'PIN lagao':['PIN लगाएँ','Set PIN'],'PIN hatao':['PIN हटाएँ','Remove PIN'],'Entry':['एंट्री','Entry'],'Maal gaya':['माल गया','Goods sent'],'Maal wapas':['माल वापस','Goods returned'],'Paisa mila':['पैसा मिला','Money received'],'Naam':['नाम','Name'],'Tareekh':['तारीख','Date'],'Darjan':['दर्जन','Dozen'],'Weight (kg)':['वज़न (kg)','Weight (kg)'],'Paisa (₹)':['पैसा (₹)','Amount (₹)'],'Mahine ka hisaab':['महीने का हिसाब','Monthly account'],'Mahina':['महीना','Month'],'Rate per darjan (₹)':['रेट प्रति दर्जन (₹)','Rate per dozen (₹)'],'WhatsApp par report bhejo':['WhatsApp पर रिपोर्ट भेजें','Send report on WhatsApp'],'Dhaga aaya':['धागा आया','Yarn received'],'Kaunsa dhaga':['कौन सा धागा','Yarn type'],'Box (ginti)':['बॉक्स (गिनती)','Boxes'],'Maal ka weight':['माल का वज़न','Goods weight'],'Dhaga bacha':['धागा बचा','Yarn left'],'Maal extra gaya':['माल ज़्यादा गया','Extra goods sent'],'Mahine ka':['महीने का','This month'],'Ab tak':['अब तक','Till now'],'Sab':['सभी','All'],'Total':['कुल','Total'],'Baaki':['बाकी','Balance'],'Badlo':['बदलें','Edit'],'Hatao':['हटाएँ','Delete']};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let locked=false,data=[],editId=null;
+try{data=JSON.parse(localStorage.getItem('hisaab-v1'))||[]}catch(e){locked=true;alert('Purana data padha nahi ja saka. Naya save band hai.')}
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Save nahi hua.')}};
+const store=()=>{if(!locked)put('hisaab-v1',data)};
+let added=load('hisaab-colours',[]),people=load('jw-people',[]),prof=load('hisaab-profile',{}),lang=load('jw-lang',0);
+const t=s=>lang&&L[s]?L[s][lang-1]:s;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sizeName=z=>z==='2X3X4'?'2-3-4':z==='5X6'?'5-6':z||'';
+const SIZES=['0','2','3','4','5','6','2X3X4','5X6','Full size'];
+const F=['type','name','date','colour','size','weight','qty','paid','yarn','box'];
+const kind=e=>e.type||'gaya',rs=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2}),num=n=>+n.toFixed(3);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-function store(){
- if(locked)return;
- try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Save nahi hua. Backup download kar lo.')}
-}
-const form=()=>Object.fromEntries(F.map(k=>[k,$(k).value.trim()]));
-const SIZES=['0','2','3','4','5','6','2X3X4','5X6','Full size'],sizeName=z=>z==='2X3X4'?'2-3-4':z==='5X6'?'5-6':z;
-let added=[];
-try{added=JSON.parse(localStorage.getItem('hisaab-colours'))||[]}catch(e){}
-function colours(){
- const list=[...new Set(['White','Black','Green','Red',...added,...data.map(e=>e.colour).filter(Boolean)])],v=$('colour').value;
- $('colour').innerHTML='<option value="">Colour chuno</option>'+list.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
- $('colour').value=v;
- return list;
-}
-$('addc').onclick=()=>{
- const c=$('newc').value.trim();if(!c)return;
- const old=colours().find(x=>x.toLowerCase()===c.toLowerCase());
- if(!old){added.push(c);try{localStorage.setItem('hisaab-colours',JSON.stringify(added))}catch(e){alert('Colour save nahi hua.')}}
- colours();$('colour').value=old||c;$('newc').value='';
-};
-$('newc').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();$('addc').click()}};
-function sizes(){
- const list=[...new Set([...SIZES,...data.map(e=>e.size).filter(Boolean)])],v=$('size').value;
- $('size').innerHTML='<option value="">Size chuno</option>'+list.map(x=>`<option value="${esc(x)}">${esc(sizeName(x))}</option>`).join('');
- $('size').value=v;
- return list;
-}
+function options(el,list,first,label=x=>x){const v=el.value;el.innerHTML=`<option value="">${first}</option>`+list.map(x=>`<option value="${esc(x)}">${esc(label(x))}</option>`).join('');el.value=list.includes(v)?v:''}
+const chips=a=>a.map(x=>`<button type="button" class="alt" data-c="${esc(x)}">${esc(x)} ✕</button>`).join('');
+const uniq=a=>[...new Set(a.filter(Boolean))];
+let report='';
 function render(){
- colours();
- const names=[...new Set(data.map(e=>e.name))].sort();
- const who=$('who').value;
- $('who').innerHTML='<option value="">Sab customer</option>'+names.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
- $('who').value=names.includes(who)?who:'';
+ const names=uniq([...people,...data.map(e=>e.name)]).sort();
+ options($('colour'),uniq(['White','Black','Green','Red',...added,...data.map(e=>e.colour)]),'Colour');
+ options($('size'),uniq([...SIZES,...data.map(e=>e.size)]),'Size',sizeName);
+ options($('who'),names,t('Sab'));
  $('names').innerHTML=names.map(x=>`<option value="${esc(x)}">`).join('');
- const m=$('month').value,c=$('who').value,q=$('q').value.toLowerCase();
- const month=data.filter(e=>String(e.date).startsWith(m)&&(!c||e.name===c));
- const line=a=>{const add=k=>+a.reduce((x,e)=>x+(+e[k]||0),0).toFixed(3);return `${add('qty')} darjan, ${add('weight')} kg`};
- $('sum').innerHTML=`<b>Total: ${line(month)}</b>`+sizes().map(z=>{const x=month.filter(e=>e.size===z);return x.length?`<br>Size ${sizeName(z)}: ${line(x)}`:''}).join('')+``;
- const rows=month.filter(e=>(e.name+' '+e.colour).toLowerCase().includes(q)).sort((a,b)=>String(b.date).localeCompare(a.date));
- $('list').innerHTML=rows.map(e=>`<article><b>${esc(e.name)}</b> (${esc(e.date)})<br>${esc(e.colour)||'Colour nahi'}, size ${esc(sizeName(e.size))||'nahi'}, ${esc(e.weight||0)} kg, ${esc(e.qty||0)} darjan<br><button data-edit="${esc(e.id)}">Badlo</button><button data-del="${esc(e.id)}">Hatao</button></article>`).join('')||'<p>Is mahine koi entry nahi.</p>';
+ $('mine').innerHTML=chips(added);$('people').innerHTML=chips(people);
+ $('hello').textContent=uniq([prof.name,prof.biz]).join(', ');
+ const m=$('month').value,c=$('who').value;
+ const rows=data.filter(e=>String(e.date).startsWith(m)&&(!c||e.name===c)).sort((a,b)=>String(b.date).localeCompare(a.date));
+ const net=(a,k)=>num(a.reduce((x,e)=>x+(({gaya:1,wapas:-1}[kind(e)]||0)*(+e[k]||0)),0));
+ const only=k=>num(rows.filter(e=>kind(e)===k).reduce((x,e)=>x+(+e.qty||0),0));
+ const paid=rows.reduce((x,e)=>x+(+e.paid||0),0),r=+$('rate').value||0,total=Math.round(net(rows,'qty')*r*100)/100;
+ const lines=[`${t('Maal gaya')}: ${only('gaya')} ${t('Darjan')}`,`${t('Maal wapas')}: ${only('wapas')} ${t('Darjan')}`,`${t('Total')}: ${net(rows,'qty')} ${t('Darjan')}, ${net(rows,'weight')} kg`];
+ uniq(rows.map(e=>e.size)).forEach(z=>{const a=rows.filter(e=>e.size===z);lines.push(`Size ${sizeName(z)}: ${net(a,'qty')} ${t('Darjan')}, ${net(a,'weight')} kg`)});
+ lines.push(`${t('Paisa mila')}: ${rs(paid)}`);
+ if(r)lines.push(`${t('Total')}: ${rs(total)}`,`${t('Baaki')}: ${rs(total-paid)}`);
+ const yarnKg=a=>num(a.reduce((x,e)=>x+(kind(e)==='dhaga'?+e.weight||0:0),0));
+ const bal=(label,a)=>{const d=num(yarnKg(a)-net(a,'weight'));return `${t(label)} ${d<0?t('Maal extra gaya'):t('Dhaga bacha')}: ${Math.abs(d)} kg`};
+ const till=data.filter(e=>String(e.date).slice(0,7)<=m&&(!c||e.name===c));
+ lines.push(`${t('Dhaga aaya')}: ${yarnKg(rows)} kg, box ${num(rows.reduce((x,e)=>x+(+e.box||0),0))}`,`${t('Maal ka weight')}: ${net(rows,'weight')} kg`,bal('Mahine ka',rows),bal('Ab tak',till));
+ $('sum').innerHTML=lines.map(esc).join('<br>');
+ report=['JurabWala'+(prof.biz?' - '+prof.biz:''),`${c||t('Sab')} (${m})`,...lines].join('\n');
+ $('list').innerHTML=rows.map(e=>`<article><b>${esc(e.name)}</b> (${esc(e.date)})<br>${esc(t({gaya:'Maal gaya',wapas:'Maal wapas',paisa:'Paisa mila',dhaga:'Dhaga aaya'}[kind(e)]))}: ${kind(e)==='paisa'?'':kind(e)==='dhaga'?esc([e.yarn,e.colour,(e.box||0)+' box',(e.weight||0)+' kg'].filter(Boolean).join(', ')):esc([e.colour,e.size&&'size '+sizeName(e.size),(e.qty||0)+' '+t('Darjan'),(e.weight||0)+' kg'].filter(Boolean).join(', '))} ${+e.paid?rs(+e.paid):''}<br><button data-edit="${esc(e.id)}">${t('Badlo')}</button><button data-del="${esc(e.id)}">${t('Hatao')}</button></article>`).join('');
 }
-function reset(){editId=null;$('f').reset();$('date').value=today();$('save').textContent='Entry save karo'}
-['month','who'].forEach(k=>$(k).oninput=render);
-$('f').onsubmit=ev=>{
- ev.preventDefault();
- const e={...data.find(x=>x.id===editId),...form(),id:editId||String(Date.now())};
- data=data.filter(x=>x.id!==e.id).concat(e);$('month').value=e.date.slice(0,7);store();reset();render();
-};
-$('list').onclick=ev=>{
- const {edit,del}=ev.target.dataset;
- if(edit){const e=data.find(x=>x.id===edit);F.forEach(k=>$(k).value=e[k]??'');editId=edit;$('save').textContent='Badlaav save karo';scrollTo(0,0)}
- if(del&&confirm('Yeh entry hata dein?')){data=data.filter(x=>x.id!==del);store();render()}
-};
-$('q').oninput=render;
+function fields(){const k=$('type').value,maal=k==='gaya'||k==='wapas';
+ const show=(q,on)=>document.querySelectorAll(q).forEach(x=>x.hidden=!on);
+ show('.m',maal);show('.d',k==='dhaga');show('.w',k!=='paisa');show('.p',k==='paisa'||!!+$('paid').value);$('weight').required=k==='dhaga'}
+function words(){document.querySelectorAll('[data-t]').forEach(x=>x.textContent=t(x.dataset.t));render()}
+function reset(){editId=null;$('f').reset();$('date').value=today();fields()}
+$('type').onchange=fields;
+$('f').onsubmit=ev=>{ev.preventDefault();
+ const e={id:editId||String(Date.now())};F.forEach(k=>e[k]=$(k).value.trim());
+ if(e.type==='paisa')e.colour=e.weight='';
+ if(e.type==='paisa'||e.type==='dhaga')e.size=e.qty='';
+ if(e.type!=='dhaga')e.yarn=e.box='';
+ data=data.filter(x=>x.id!==e.id).concat(e);store();$('month').value=e.date.slice(0,7);reset();render()};
+$('list').onclick=ev=>{const {edit,del}=ev.target.dataset;
+ if(edit){const e=data.find(x=>x.id===edit);F.forEach(k=>$(k).value=k==='type'?kind(e):e[k]??'');editId=edit;fields();scrollTo(0,0)}
+ if(del&&confirm(t('Hatao')+'?')){data=data.filter(x=>x.id!==del);store();render()}};
+['month','who','rate'].forEach(k=>$(k).oninput=()=>{if(k==='rate')put('jw-rate',$('rate').value);render()});
+$('wa').onclick=()=>location.href='https://wa.me/?text='+encodeURIComponent(report);
+$('open').onclick=()=>{$('pname').value=prof.name||'';$('pbiz').value=prof.biz||'';$('pphone').value=prof.phone||'';$('menu').showModal()};
+$('close').onclick=()=>$('menu').close();
+$('psave').onclick=()=>{prof={name:$('pname').value.trim(),biz:$('pbiz').value.trim(),phone:$('pphone').value.trim()};put('hisaab-profile',prof);render();$('menu').close()};
+$('addc').onclick=()=>{const v=$('newc').value.trim();if(v){added=uniq([...added,v]);put('hisaab-colours',added);$('newc').value='';render()}};
+$('addn').onclick=()=>{const v=$('newn').value.trim();if(v){people=uniq([...people,v]);put('jw-people',people);$('newn').value='';render()}};
+$('mine').onclick=ev=>{const c=ev.target.dataset.c;if(c&&confirm(c+'?')){added=added.filter(x=>x!==c);put('hisaab-colours',added);render()}};
+$('people').onclick=ev=>{const c=ev.target.dataset.c;if(c&&confirm(c+'?')){people=people.filter(x=>x!==c);put('jw-people',people);render()}};
+$('lang').value=lang;$('lang').onchange=()=>{lang=+$('lang').value;put('jw-lang',lang);words()};
+$('setpin').onclick=()=>{const v=$('pin').value;if(!/^\d{4,}$/.test(v))return alert('4 ya zyada ank daalo.');put('jw-pin',v);$('pin').value='';alert('PIN: '+v)};
+$('nopin').onclick=()=>{put('jw-pin','');alert(t('PIN hatao')+' ✓')};
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
-$('backup').onclick=()=>download('hisaab-backup-'+today()+'.json',JSON.stringify(data),'application/json');
-$('csv').onclick=()=>{
- const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
- const rows=[F.map(k=>k==='qty'?'darjan':k),...data.map(e=>F.map(k=>e[k]))];
- download('hisaab.csv','\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\n'),'text/csv');
-};
-$('restore').onchange=async ev=>{
- try{
-  const d=JSON.parse(await ev.target.files[0].text());
-  if(!Array.isArray(d)||!d.every(x=>x&&x.id&&x.name!==undefined))throw 0;
-  const m=new Map(data.map(x=>[x.id,x]));d.forEach(x=>m.set(x.id,x));
-  data=[...m.values()];store();render();alert('Backup aa gaya.');
- }catch(e){alert('Yeh sahi backup file nahi hai.')}
- ev.target.value='';
-};
-reset();$('month').value=today().slice(0,7);render();
+$('backup').onclick=()=>download('jurabwala-backup-'+today()+'.json',JSON.stringify(data),'application/json');
+$('csv').onclick=()=>{const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ download('jurabwala.csv','\ufeff'+[F.map(k=>k==='qty'?'darjan':k),...data.map(e=>F.map(k=>k==='type'?kind(e):e[k]))].map(r=>r.map(cell).join(',')).join('\n'),'text/csv')};
+$('restore').onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());
+ if(!Array.isArray(d)||!d.every(x=>x&&x.id&&x.name!==undefined))throw 0;
+ const m=new Map(data.map(x=>[x.id,x]));d.forEach(x=>m.set(x.id,x));data=[...m.values()];store();render();alert('✓')}catch(e){alert('Sahi backup file nahi hai.')}ev.target.value=''};
+const pin=load('jw-pin','');
+if(pin){$('lock').hidden=false;$('app').hidden=true;$('unlock').oninput=()=>{if($('unlock').value===pin){$('lock').hidden=true;$('app').hidden=false}}}
+$('month').value=today().slice(0,7);$('rate').value=load('jw-rate','');words();reset();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 </script>
 </body>
